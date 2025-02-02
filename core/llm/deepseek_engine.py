@@ -1,0 +1,95 @@
+import os
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+
+class DeepSeekEngine:
+    _instance = None
+    model = None
+    optimized = None
+
+    def __new__(cls, model_name="./models/deepseek-R1-Distill-Qwen-7B"):
+        """Ensures only one instance of the model is loaded."""
+        if cls._instance is None:
+            cls._instance = super(DeepSeekEngine, cls).__new__(cls)
+            cls._instance._initialize(model_name)
+        return cls._instance
+
+    def _initialize(self, model_name):
+        """Load model."""
+        if not os.path.exists(model_name):
+            raise FileNotFoundError(f"Model not found at {model_name}. Please download it.")
+
+        self.device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+
+        print(f"Loading model from: {model_name} on {self.device}")
+
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_name,
+            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+            low_cpu_mem_usage=True
+        ).to(self.device)
+
+    def generate(self, prompt, max_tokens=4096, temperature=0.7):
+        """Generates a response based on user input."""
+        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+        output = self.model.generate(
+            **inputs,
+            max_length=max_tokens,
+            temperature=temperature,
+            pad_token_id=self.tokenizer.eos_token_id
+        )
+        return self.tokenizer.decode(output[0], skip_special_tokens=True)
+
+    def batch_generate(self, prompts, max_tokens=500, temperature=0.7):
+        """ Processes multiple prompts efficiently for multi-user interaction """
+        try:
+            inputs = self.tokenizer(prompts, return_tensors="pt", padding=True).to(self.device)
+            outputs = self.model.generate(
+                **inputs,
+                max_length=max_tokens,
+                temperature=temperature,
+                pad_token_id=self.tokenizer.eos_token_id
+            )
+            return [self.tokenizer.decode(output, skip_special_tokens=True) for output in outputs]
+        except Exception as e:
+            print(f"Batch DeepSeekEngine Error: {e}")
+            return ["Error generating response."] * len(prompts)
+
+    def optimize_for_inference(self):
+        """Applies quantization and other optimizations for efficient inference."""
+        if not hasattr(self, "optimized") or not self.optimized:
+            try:
+                import bitsandbytes as bnb
+                self.model = bnb.nn.Linear8bitLt.convert(self.model)  # Convert to 8-bit
+                self.optimized = True
+                print("✅ Model optimized for inference.")
+            except ImportError:
+                print("⚠️ Bitsandbytes not installed. Skipping optimization.")
+        else:
+            print("✅ Model already optimized.")
+
+    def stream_generate(self, prompt, max_tokens=200, temperature=0.7):
+        """ Streams AI response token by token for real-time output. """
+        try:
+            inputs=self.tokenizer(prompt, return_tensors="pt").to(self.device)
+            output=self.model.generate(
+                **inputs,
+                max_length=max_tokens,
+                temperature=temperature,
+                pad_token_id=self.tokenizer.eos_token_id,
+                do_sample=True,
+                use_cache=True
+            )
+
+            decoded_text = self.tokenizer.batch_decode(
+                output,
+                skip_special_tokens=True
+            )[0]
+
+            for token in decoded_text.split():
+                yield token + " "
+        except Exception as e:
+            print(f"Streaming DeepSeekEngine Error: {e}")
+            yield "⚠️ Error generating response."

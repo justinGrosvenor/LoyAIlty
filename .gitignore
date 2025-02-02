@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+env/
+venv/
+*.env
+*.venv
+
+# Cache and logs
+*.log
+*.cache/
+*.pkl
+
+# Model files and large datasets
+models/
+*.bin
+*.safetensors
+*.pt
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.iml
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore database files
+data/loyailty.db
+*.sqlite
+
+# Ignore build files
+/build/
+/dist/
+*.egg-info/
+
+# Ignore API keys and config files
+config.yaml
+secrets.json

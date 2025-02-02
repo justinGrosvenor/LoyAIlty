@@ -1,0 +1,17 @@
+PyQt6
+torch
+transformers
+faiss-cpu
+chromadb
+pydantic
+pydantic_settings
+keyring
+fastapi
+uvicorn
+torchvision
+torchmetrics
+accelerate
+bitsandbytes
+sentence-transformers
+duckduckgo-search
+pytest
