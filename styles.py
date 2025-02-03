@@ -11,34 +11,52 @@ def apply_setup_styles(widget):
 
 def apply_chat_styles(widget):
     widget.setStyleSheet(
-        "background-color: #252525; "
-        "color: white; border: 1px solid #444444; "
-        "padding: 10px; "
-        "border-radius: 10px;"
+        """
+        QTextEdit {
+            background-color: #252525;
+            color: white;
+            border: 1px solid #444444;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        """
     )
 
 
 def apply_chat_input_styles(widget):
     widget.setStyleSheet(
-        "background-color: #333333; "
-        "color: white; "
-        "padding: 10px; "
-        "border-radius: 5px; "
-        "font-size: 14px; "
-        "border: 1px solid #555555;"
+        """
+        QTextEdit {
+            background-color: #2a2a2a;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: 1px solid #555555;
+            height: 50px;
+            max-height: 80px;
+        }
+        """
     )
 
 
 def apply_chat_send_button_styles(widget):
     widget.setStyleSheet(
-        "background-color: #0078D7; "
-        "color: white; padding: 12px; "
-        "border-radius: 8px; "
-        "font-size: 14px; "
-        "transition: background-color 0.3s ease;"
+        """
+        QPushButton {
+            background-color: #0078D7;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            height: 48px;
+        }
+        QPushButton:hover {
+            background-color: #005bb5;
+        }
+        """
     )
-    widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #005bb5; }")
 
 
 def apply_settings_styles(widget):
@@ -60,7 +78,6 @@ def apply_profile_pic_styles(widget, default=False, selected=False):
             "min-height: 200px; "
             "max-width: 200px; "
             "max-height: 200px; "
-            "box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);"
         )
     elif default:
         widget.setStyleSheet(
@@ -70,7 +87,6 @@ def apply_profile_pic_styles(widget, default=False, selected=False):
             "min-height: 200px; "
             "max-width: 200px; "
             "max-height: 200px; "
-            "box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);"
         )
 
 
@@ -81,7 +97,6 @@ def apply_upload_button_styles(widget):
         "padding: 12px; "
         "border-radius: 8px; "
         "font-size: 14px; "
-        "transition: background-color 0.3s ease;"
     )
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #005bb5; }")
@@ -94,7 +109,6 @@ def apply_remove_button_styles(widget):
         "padding: 10px; "
         "border-radius: 8px; "
         "font-size: 14px; "
-        "transition: background-color 0.3s ease;"
     )
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #cc4444; }")
@@ -107,34 +121,38 @@ def apply_confirm_button_styles(widget):
         "padding: 15px; "
         "border-radius: 10px; "
         "font-size: 16px; "
-        "transition: background-color 0.3s ease;"
     )
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #218838; }")
 
 
 def apply_sidebar_styles(widget):
-    widget.setStyleSheet("background-color: #1e1e1e; border-right: 2px solid #444444; padding: 10px;")
+    widget.setStyleSheet(
+        "background-color: #1e1e1e; "
+        "border-right: 2px solid #444444; "
+        "padding: 15px;"
+    )
 
 
-def apply_sidebar_button_styles(button, icon_path, active=False):
-    button.setIcon(QIcon(icon_path))
-    button.setIconSize(QSize(20, 20))
-    if active:
-        button.setStyleSheet(
-            "background-color: #0078D7; color: white; padding: 10px; border-radius: 5px; font-size: 14px;"
-        )
-    else:
-        button.setStyleSheet(
-            "background-color: #333333; "
-            "color: white; "
-            "padding: 10px; "
-            "border-radius: 5px; "
-            "font-size: 14px; "
-            "transition: background-color 0.3s ease;"
-        )
-        button.setCursor(Qt.CursorShape.PointingHandCursor)
-        button.setStyleSheet(button.styleSheet() + " QPushButton:hover { background-color: #444444; }")
+def apply_sidebar_button_styles(button, active=False):
+    button.setFixedHeight(40)  # ✅ Make buttons uniform in size
+    button.setStyleSheet(
+        f"""
+        QPushButton {{
+            background-color: {'#0078D7' if active else '#333333'};
+            color: white;
+            padding: 10px;
+            border-radius: 8px;  /* ✅ Rounded edges */
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+        }}
+        QPushButton:hover {{
+            background-color: {'#005bb5' if active else '#444444'};
+        }}
+        """
+    )
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
 
 
 def apply_sidebar_animation(widget):

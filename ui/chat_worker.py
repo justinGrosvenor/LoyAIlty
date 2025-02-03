@@ -20,8 +20,19 @@ class ChatWorker(QThread):
         asyncio.set_event_loop(loop)
 
         async def stream_response():
-            async for chunk in self.agent.process_user_input(self.user_input):
-                self.response_received.emit(chunk)
-                await asyncio.sleep(0)
+            try:
+                response = await self.agent.process_user_input(self.user_input)
+                print(f"✅ Response generated: {response[:100]}...")
+                self.response_received.emit(response)
+            except Exception as e:
+                print(f"⚠️ Error in stream_response: {e}")
+            finally:
+                loop.stop()
 
-        loop.run_until_complete(stream_response())
+        try:
+            loop.run_until_complete(stream_response())
+        except Exception as e:
+            print(f"🚨 Critical failure in event loop: {e}")
+        finally:
+            loop.close()
+            print("🛑 ChatWorker completed execution.")

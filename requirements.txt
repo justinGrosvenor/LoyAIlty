@@ -14,4 +14,6 @@ accelerate
 bitsandbytes
 sentence-transformers
 duckduckgo-search
+numpy
 pytest
+duckdb

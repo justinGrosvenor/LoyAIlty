@@ -1,9 +1,15 @@
-from PyQt6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QProgressBar,
+    QSizePolicy
+)
+from PyQt6.QtCore import Qt, QTimer
 from ui.sidebar import Sidebar
 from ui.setup_window import SetupWindow
 from ui.chat_window import ChatWindow
 from ui.settings_window import SettingsWindow
 from database import Database
+import threading
+from core.llm.deepseek_engine import DeepSeekEngine
 
 
 class MainWindow(QMainWindow):
@@ -18,11 +24,61 @@ class MainWindow(QMainWindow):
         self.db = Database()
         self.sidebar = Sidebar(self)
 
+        # ✅ Main Layout (Sidebar + Content)
         self.main_layout = QHBoxLayout()
         self.main_layout.addWidget(self.sidebar)
+
+        # ✅ Content Layout (Chat + Loading Bar)
+        self.content_layout = QVBoxLayout()
+        self.content_layout.setSpacing(0)  # No gaps
+
+        # ✅ Chat Screen (Expands Fully)
+        self.chat_screen = QWidget()
+        self.chat_screen.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.content_layout.addWidget(self.chat_screen)  # Initially empty, chat loads here
+
+        # ✅ Loading UI (Initially Visible)
+        self.loading_widget = QWidget()
+        self.loading_layout = QHBoxLayout(self.loading_widget)
+        self.loading_layout.setContentsMargins(10, 0, 10, 5)
+
+        self.loading_label = QLabel("🚀 Loading AI model... Please wait...")
+        self.loading_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.setFixedHeight(8)
+        self.progress_bar.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+        # ✅ Arrange Loading UI in a Row
+        self.loading_layout.addWidget(self.loading_label)
+        self.loading_layout.addWidget(self.progress_bar)
+
+        self.content_layout.addWidget(self.loading_widget)  # ✅ Keep at bottom
+
+        # ✅ Apply Layout
+        self.main_layout.addLayout(self.content_layout)
         self.container.setLayout(self.main_layout)
 
-        self.current_screen = None
+        # ✅ Preload AI Model
+        self.preload_model()
+        self.initialize_screen()
+
+    def preload_model(self):
+        """Preloads the DeepSeek model in a background thread to improve UX."""
+        def load_model():
+            print("🚀 Preloading DeepSeek model...")
+            self.agent = DeepSeekEngine()
+            print("✅ Model preloaded and ready!")
+            QTimer.singleShot(100, self.on_model_loaded)
+
+        threading.Thread(target=load_model, daemon=True).start()
+
+    def on_model_loaded(self):
+        """Removes the loading UI components and ensures chat fully expands."""
+        self.loading_widget.hide()  # ✅ Remove the entire loading UI
+        self.content_layout.removeWidget(self.loading_widget)  # ✅ Delete it from layout
+        self.chat_screen.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)  # ✅ Chat expands fully
         self.initialize_screen()
 
     def initialize_screen(self):
@@ -33,24 +89,19 @@ class MainWindow(QMainWindow):
             self.load_chat_screen()
 
     def load_setup_screen(self):
-        if self.current_screen != "setup":
-            self.current_screen = "setup"
-            self._load_screen(SetupWindow(self))
+        if self.chat_screen.layout() is not None:
+            QWidget().setLayout(self.chat_screen.layout())  # ✅ Clear existing layout
+        self.chat_screen.setLayout(QVBoxLayout())
+        self.chat_screen.layout().addWidget(SetupWindow(self))
 
     def load_chat_screen(self):
-        if self.current_screen != "chat":
-            self.current_screen = "chat"
-            self._load_screen(ChatWindow())
+        if self.chat_screen.layout() is not None:
+            QWidget().setLayout(self.chat_screen.layout())  # ✅ Clear existing layout
+        self.chat_screen.setLayout(QVBoxLayout())
+        self.chat_screen.layout().addWidget(ChatWindow())
 
     def load_settings_screen(self):
-        if self.current_screen != "settings":
-            self.current_screen = "settings"
-            self._load_screen(SettingsWindow(self))
-
-    def _load_screen(self, screen):
-        if hasattr(self, 'current_widget'):
-            self.main_layout.removeWidget(self.current_widget)
-            self.current_widget.deleteLater()
-
-        self.current_widget = screen
-        self.main_layout.addWidget(self.current_widget)
+        if self.chat_screen.layout() is not None:
+            QWidget().setLayout(self.chat_screen.layout())  # ✅ Clear existing layout
+        self.chat_screen.setLayout(QVBoxLayout())
+        self.chat_screen.layout().addWidget(SettingsWindow(self))

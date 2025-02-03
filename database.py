@@ -3,8 +3,8 @@ import sqlite3
 
 class Database:
     def __init__(self):
-        self.conn=sqlite3.connect("data/loyailty.db", check_same_thread=False)
-        self.cursor=self.conn.cursor()
+        self.conn = sqlite3.connect("data/loyailty.db", check_same_thread=False)
+        self.cursor = self.conn.cursor()
         self._create_tables()
 
     def _create_tables(self):
