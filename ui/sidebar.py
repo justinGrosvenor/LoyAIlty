@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
-from styles import apply_sidebar_styles, apply_sidebar_button_styles
+from styles import apply_sidebar_styles, apply_sidebar_button_styles, apply_sidebar_title_styles
 from PyQt6.QtCore import Qt
 
 
@@ -9,21 +9,20 @@ class Sidebar(QWidget):
         self.main_window = main_window
 
         self.layout = QVBoxLayout()
+        self.layout.setContentsMargins(10, 25, 10, 10)
+        self.layout.setSpacing(10)
 
         # ✅ Improved Title Styling
-        self.title = QLabel("LOYAILTY")
-        self.title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: white; padding: 10px;"
-        )
+        self.title = QLabel("LoyAIlty")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.layout.addWidget(self.title)
+        apply_sidebar_title_styles(self.title)
+        self.layout.addWidget(self.title, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         # ✅ Create Buttons
         self.buttons = {
             "Chat": QPushButton("Chat"),
             "Setup": QPushButton("Setup"),
             "Settings": QPushButton("Settings")
-
         }
 
         for name, button in self.buttons.items():

@@ -11,16 +11,46 @@ def apply_setup_styles(widget):
 
 def apply_chat_styles(widget):
     widget.setStyleSheet(
-        """
-        QTextEdit {
-            background-color: #252525;
-            color: white;
-            border: 1px solid #444444;
-            padding: 10px;
-            border-radius: 10px;
-        }
-        """
+        "background-color: #252525; "
+        "color: white; "
+        "font-size: 16px; "
+        "padding: 10px; "
+        "border: none;"
     )
+
+
+def format_chat_message(sender, message):
+    """Applies different colors & formatting for User & Agent messages."""
+    user_color = "#00AEEF"
+    agent_color = "#28a745"
+    border_radius = "8px"
+
+    if sender == "You":
+        return f"""
+            <div style='color: {user_color}; 
+                        font-size: 16px; font-weight: bold; 
+                        padding: 6px 8px; border-radius: {border_radius};'>
+                You:
+            </div>
+            <div style=' color: white; 
+                        font-size: 16px; padding: 6px 8px; 
+                        border-radius: {border_radius}; margin-bottom: 6px;'>
+                {message}
+            </div>
+        """
+    else:
+        return f"""
+            <div style='color: {agent_color}; 
+                        font-size: 16px; font-weight: bold; 
+                        padding: 6px 8px; border-radius: {border_radius};'>
+                Agent:
+            </div>
+            <div style='color: white; 
+                        font-size: 16px; padding: 6px 8px; 
+                        border-radius: {border_radius}; margin-bottom: 6px;'>
+                {message}
+            </div>
+        """
 
 
 def apply_chat_input_styles(widget):
@@ -40,17 +70,15 @@ def apply_chat_input_styles(widget):
     )
 
 
-def apply_chat_send_button_styles(widget):
-    widget.setStyleSheet(
+def apply_chat_send_button_styles(button):
+    button.setStyleSheet(
         """
         QPushButton {
             background-color: #0078D7;
             color: white;
-            padding: 14px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            height: 48px;
+            font-size: 16px;
+            border-radius: 6px;
+            padding: 8px;
         }
         QPushButton:hover {
             background-color: #005bb5;
@@ -98,8 +126,6 @@ def apply_upload_button_styles(widget):
         "border-radius: 8px; "
         "font-size: 14px; "
     )
-    widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #005bb5; }")
 
 
 def apply_remove_button_styles(widget):
@@ -110,8 +136,6 @@ def apply_remove_button_styles(widget):
         "border-radius: 8px; "
         "font-size: 14px; "
     )
-    widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #cc4444; }")
 
 
 def apply_confirm_button_styles(widget):
@@ -122,15 +146,29 @@ def apply_confirm_button_styles(widget):
         "border-radius: 10px; "
         "font-size: 16px; "
     )
-    widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    widget.setStyleSheet(widget.styleSheet() + " QPushButton:hover { background-color: #218838; }")
 
 
 def apply_sidebar_styles(widget):
     widget.setStyleSheet(
         "background-color: #1e1e1e; "
         "border-right: 2px solid #444444; "
-        "padding: 15px;"
+        "padding: 20px 10px 10px 10px;"
+    )
+
+
+def apply_sidebar_title_styles(widget):
+    widget.setStyleSheet(
+        "background-color: #192B44; "
+        "color: white; "
+        "font-size: 18px; "
+        "font-weight: bold; "
+        "padding: 15px 20px; "
+        "border-radius: 16px; "
+        "min-width: 140px; "  
+        "min-height: 50px; "
+        "max-width: 160px; "  
+        "max-height: 60px; "
+        "text-align: center;"
     )
 
 
@@ -161,3 +199,21 @@ def apply_sidebar_animation(widget):
     animation.setStartValue(QRect(widget.x() - 5, widget.y(), widget.width(), widget.height()))
     animation.setEndValue(QRect(widget.x(), widget.y(), widget.width(), widget.height()))
     animation.start()
+
+
+def apply_setup_button_styles(button):
+    button.setStyleSheet(
+        """
+        QPushButton {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        QPushButton:hover {
+            background-color: #45a049;
+        }
+        """
+    )
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
