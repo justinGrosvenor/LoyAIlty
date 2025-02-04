@@ -3,7 +3,7 @@ from core.agent import Agent
 from core.task_manager import TaskManager
 from core.plugin_loader import PluginLoader
 from core.llm.deepseek_engine import DeepSeekEngine
-from database import Database
+from core.db.database import Database
 
 
 @pytest.fixture(scope="module")

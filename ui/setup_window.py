@@ -3,7 +3,8 @@ from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton
 from PyQt6.QtGui import QPixmap, QFont
 from PyQt6.QtCore import Qt
 from styles import apply_setup_styles, apply_profile_pic_styles, apply_upload_button_styles, apply_remove_button_styles, \
-    apply_confirm_button_styles, apply_setup_button_styles
+    apply_confirm_button_styles
+from core.db.database import create_agent, get_agent
 
 
 class SetupWindow(QWidget):
@@ -112,6 +113,14 @@ class SetupWindow(QWidget):
     def save_ai_details(self):
         ai_name = self.name_input.text().strip()
         profile_pic = getattr(self, 'profile_pic_path', None)
+
         if ai_name:
-            self.main_window.db.save_ai_details(ai_name, profile_pic)
+            # Check if agent already exists
+            existing_agent = get_agent(ai_name)
+            if not existing_agent:
+                create_agent(ai_name, profile_pic)
+                print(f"✅ Created new AI agent: {ai_name}")
+            else:
+                print(f"ℹ️ AI agent '{ai_name}' already exists.")
+
             self.main_window.load_chat_screen()

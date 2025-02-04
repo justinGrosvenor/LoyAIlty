@@ -6,6 +6,8 @@ from core.plugin_loader import PluginLoader
 from core.llm.deepseek_engine import DeepSeekEngine
 from core.memory import MemoryStore
 from interfaces.api import start_api_server
+from core.prompt_formatter import PromptFormatter
+from core.db.database import get_or_create_session
 
 
 class Agent:
@@ -16,26 +18,36 @@ class Agent:
         self.memory = MemoryStore()
         self.event_queue = Queue()
 
-        threading.Thread(
-            target=self.process_events,
-            daemon=True
-        ).start()
+    async def process_user_input(
+            self,
+            user_input: str,
+            agent_id: int,
+            session_id: int,
+            role="default",
+            mode="chat",
+            response_format="text"
+    ):
+        """
+        Processes user input, formats the prompt, and generates an AI response.
 
-    async def process_user_input(self, user_input: str):
-        """Retrieves past messages, ensuring AI has access to its own responses."""
-        print(f"📥 Received user input: {user_input}")
+        :param session_id:
+        :param agent_id:
+        :param user_input: The user's input message.
+        :param role: The AI role/persona (e.g., "python_expert", "teacher").
+        :param mode: "chat" for conversation, "plugin" for structured output.
+        :param response_format: "text" or "json".
+        :return: AI-generated response.
+        """
+        context = self.memory.retrieve_relevant_context(agent_id=agent_id, role=role, top_k=5)
 
-        context = self.memory.retrieve_relevant_context(user_input)
-        full_prompt = "\n".join(context) + f"\nUser: {user_input}\nAgent:"
+        formatted_prompt = PromptFormatter.generate_prompt(
+            user_input, context, role=role, mode=mode, response_format=response_format
+        )
 
-        try:
-            response = await asyncio.to_thread(self.llm.generate, full_prompt)
-            print(f"🤖 AI response generated: {response[:100]}...")
-            self.memory.store_interaction(user_input, response)
-            return response
-        except Exception as e:
-            print(f"⚠️ Error in AI response generation: {e}")
-            return "Sorry, an error occurred while processing your request."
+        session_id = get_or_create_session(agent_id)
+        response = self.llm.generate(formatted_prompt)
+        self.memory.store_interaction(agent_id, session_id, user_input, response)
+        return response
 
     def register_plugin(self, plugin_name: str):
         """Dynamically loads a plugin to extend functionality."""

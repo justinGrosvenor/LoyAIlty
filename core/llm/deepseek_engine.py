@@ -73,8 +73,8 @@ class DeepSeekEngine:
     def stream_generate(self, prompt, max_tokens=200, temperature=0.7):
         """ Streams AI response token by token for real-time output. """
         try:
-            inputs=self.tokenizer(prompt, return_tensors="pt").to(self.device)
-            output=self.model.generate(
+            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
+            output = self.model.generate(
                 **inputs,
                 max_length=max_tokens,
                 temperature=temperature,

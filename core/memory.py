@@ -1,50 +1,46 @@
-import duckdb
-import numpy as np
+from sqlmodel import select, desc
+from core.db.database import get_session, Interaction
 from sentence_transformers import SentenceTransformer
-from datetime import datetime
-from core.db.queries import MemoryQueries
 
 
 class MemoryStore:
     def __init__(self):
-        """Initializes memory storage using DuckDB for persistence."""
         self.model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-        self.conn = duckdb.connect("memory_store.db")
-        self.queries = MemoryQueries(self.conn)
-        self.queries.create_tables()
+        self.session = get_session()
 
     def _get_embedding(self, text: str):
         """Generates an embedding for a given text."""
-        return self.model.encode([text])[0]
+        return self.model.encode([text])[0].tolist()
 
-    def store_interaction(self, user_input, response):
-        """Stores user input and AI response in DuckDB."""
-        embedding = self._get_embedding(user_input).tobytes()
-        timestamp = datetime.now().isoformat()
+    def retrieve_relevant_context(self, agent_id: int, role: str = "default", top_k: int = 5):
+        """Retrieves relevant past interactions using DuckDB for a specific AI persona."""
+        statement = (
+            select(Interaction.message)
+            .where(Interaction.agent_id == agent_id, Interaction.role == role)
+            .order_by(desc(Interaction.timestamp))
+            .limit(top_k)
+        )
+        results = self.session.exec(statement).all()
+        return results
 
-        self.queries.insert_interaction(user_input, response, embedding, timestamp)
+    def store_interaction(self, agent_id, session_id, user_input, response):
+        """Stores the user and AI messages in the database with a valid session_id."""
+        embedding = self._get_embedding(user_input)
 
-    def retrieve_relevant_context(self, query, top_k=5):
-        """Retrieves relevant past user interactions using DuckDB and ranks them based on semantic similarity."""
-        query_embedding = self._get_embedding(query)
+        interaction = Interaction(
+            agent_id=agent_id,
+            session_id=session_id,
+            role="User",
+            sender="User",
+            message=user_input,
+            embedding=str(embedding),
+        )
 
-        # Retrieve all stored interactions
-        all_results = self.queries.get_recent_interactions(top_k * 2)  # Fetch more to rank
+        self.session.add(interaction)
+        self.session.commit()
 
-        if not all_results:
-            return []
-
-        def compute_similarity(row):
-            """Computes cosine similarity using np.inner() instead of np.dot()."""
-            similarity_score = np.inner(self._get_embedding(row[0]), query_embedding)  # ✅ More stable than np.dot()
-            return similarity_score
-
-        # Compute similarity scores
-        ranked_results = sorted(all_results, key=compute_similarity, reverse=True)
-
-        return [row[0] for row in ranked_results[:top_k]]
-
-    def clear_memory(self):
-        """Clears all stored interactions from memory."""
-        self.queries.delete_all_interactions()
-        print("✅ All stored memory has been cleared.")
+    def clear_memory(self, agent_id):
+        """Clears all stored interactions from memory for a specific agent."""
+        with self.session as session:
+            session.exec(select(Interaction).where(Interaction.agent_id == agent_id).delete())
+            session.commit()
