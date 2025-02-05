@@ -1,18 +1,21 @@
 import os
 import torch
+import threading
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 class DeepSeekEngine:
     _instance = None
+    _lock = threading.Lock()
     model = None
     optimized = None
 
     def __new__(cls, model_name="./models/deepseek-R1-Distill-Qwen-7B"):
-        """Ensures only one instance of the model is loaded."""
         if cls._instance is None:
-            cls._instance = super(DeepSeekEngine, cls).__new__(cls)
-            cls._instance._initialize(model_name)
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super(DeepSeekEngine, cls).__new__(cls)
+                    cls._instance._initialize(model_name)
         return cls._instance
 
     def _initialize(self, model_name):

@@ -1,8 +1,10 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QTextBrowser, QTextEdit, QPushButton, QHBoxLayout, QComboBox
-from ui.chat_worker import ChatWorker
 from PyQt6.QtGui import QTextCursor
+from PyQt6.QtCore import Qt, QEvent  # Import QEvent
 import markdown2
 import re
+from styles import apply_chat_styles, apply_chat_input_styles, apply_chat_send_button_styles
+from ui.chat_worker import ChatWorker
 
 
 class ChatWindow(QWidget):
@@ -14,15 +16,21 @@ class ChatWindow(QWidget):
 
         # Chat Display
         self.chat_display = QTextBrowser()
+        apply_chat_styles(self.chat_display)
         self.chat_display.setReadOnly(True)
 
-        # Input Field
+        # Input Field: using plain QTextEdit now
         self.input_field = QTextEdit()
+        apply_chat_input_styles(self.input_field)
         self.input_field.setFixedHeight(80)
         self.input_field.setPlaceholderText("Type your message here...")
 
+        # Install the event filter on the input field
+        self.input_field.installEventFilter(self)
+
         # Send Button
         self.send_button = QPushButton("Send")
+        apply_chat_send_button_styles(self.send_button)
 
         # Role Selector Dropdown
         self.role_selector = QComboBox()
@@ -40,15 +48,23 @@ class ChatWindow(QWidget):
 
         # Add Components to Main Layout
         self.layout.addWidget(self.chat_display)
-        self.layout.addLayout(self.role_layout)  # ✅ Role selection on top
+        self.layout.addLayout(self.role_layout)
         self.layout.addLayout(self.bottom_layout)
-
         self.setLayout(self.layout)
 
-        # Connect Signals
+        # Connect the Send Button signal to send_message
         self.send_button.clicked.connect(self.send_message)
 
+    def eventFilter(self, source, event):
+        if source == self.input_field and event.type() == QEvent.Type.KeyPress:
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not (
+                    event.modifiers() & Qt.KeyboardModifier.ShiftModifier):
+                self.send_message()
+                return True
+        return super().eventFilter(source, event)
+
     def send_message(self):
+        """Handles user input and starts processing with ChatWorker."""
         user_input = self.input_field.toPlainText().strip()
         if not user_input:
             return
@@ -59,30 +75,26 @@ class ChatWindow(QWidget):
             print("⚠️ No agent selected!")
             return
 
-        selected_role = selected_agent.name
         agent_id = selected_agent.id
+        session_id = self.main_window.get_or_create_session(agent_id)
 
-        # Display user message in chat
-        formatted_text = user_input
-        self.chat_display.append(formatted_text)
-
+        # Display the user's message in the chat display
+        self.chat_display.append(f"<b>You:</b> {user_input}")
         self.input_field.clear()
-        self.input_field.setFixedHeight(80)  # Reset input height
+        self.input_field.setFixedHeight(80)
 
-        # Prevent AI responses from being fed back
+        # Prevent accidental re-submission if the user types "Agent:" in the input
         if "Agent:" in user_input:
             print("⚠️ Detected AI response in input—ignoring!")
             return
 
-        session_id = self.main_window.get_or_create_session(selected_agent.id)
-        self.worker = ChatWorker(user_input, agent_id=selected_agent.id, session_id=session_id, role=selected_role)
+        # Use ChatWorker to process the message
+        self.worker = ChatWorker(user_input, agent_id, session_id=session_id, role=selected_agent.name)
         self.worker.response_received.connect(self.display_response)
         self.worker.start()
 
     def extract_final_response(self, response):
-        """
-        Extracts only the final AI response, removing reasoning steps enclosed in <think> tags.
-        """
+        """Extracts only the final AI response, removing reasoning steps enclosed in <think> tags."""
         response_parts = response.split("</think>")
         if len(response_parts) > 1:
             print(f"\n🔍 AI Reasoning:\n{response_parts[0]}\n")
@@ -90,21 +102,15 @@ class ChatWindow(QWidget):
         return response.strip()
 
     def display_response(self, response):
-        """Displays only the relevant AI response with Markdown formatting."""
+        """Displays the AI's response with Markdown formatting."""
         cleaned_response = self.extract_final_response(response)
         formatted_html = self.markdown_to_html(cleaned_response)
-
         self.chat_display.append("")
         self.chat_display.append(f"<b>Agent:</b><br>{formatted_html}")
         self.chat_display.moveCursor(QTextCursor.MoveOperation.End)
 
     def markdown_to_html(self, text):
         """Converts Markdown to properly formatted HTML for QTextBrowser."""
-
-        # ✅ Fix code blocks: Convert ```code``` into <pre><code> for proper display
         text = re.sub(r"```(.*?)```", r"<pre><code>\1</code></pre>", text, flags=re.DOTALL)
-
-        # ✅ Use markdown2 for better conversion
-        html=markdown2.markdown(text, extras=["fenced-code-blocks", "tables", "break-on-newline"])
-
+        html = markdown2.markdown(text, extras=["fenced-code-blocks", "tables", "break-on-newline"])
         return html

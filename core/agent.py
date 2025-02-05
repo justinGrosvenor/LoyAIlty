@@ -15,7 +15,10 @@ class Agent:
         self.task_manager = TaskManager()
         self.plugin_loader = PluginLoader()
         self.llm = DeepSeekEngine()
+        print("✅ DeepSeekEngine initialized.")
         self.memory = MemoryStore()
+        print("✅ MemoryStore initialized.")
+        self.model_lock = threading.Lock()
         self.event_queue = Queue()
 
     async def process_user_input(
@@ -26,7 +29,7 @@ class Agent:
             role="default",
             mode="chat",
             response_format="text"
-    ):
+    ) -> str:
         """
         Processes user input, formats the prompt, and generates an AI response.
 
@@ -38,15 +41,29 @@ class Agent:
         :param response_format: "text" or "json".
         :return: AI-generated response.
         """
-        context = self.memory.retrieve_relevant_context(agent_id=agent_id, role=role, top_k=5)
+        try:
+            context = self.memory.retrieve_relevant_context(agent_id=agent_id, query=user_input, top_k=5)
+        except Exception as e:
+            print(f"⚠️ Error retrieving context: {e}")
+            context = []
 
         formatted_prompt = PromptFormatter.generate_prompt(
             user_input, context, role=role, mode=mode, response_format=response_format
         )
 
         session_id = get_or_create_session(agent_id)
-        response = self.llm.generate(formatted_prompt)
-        self.memory.store_interaction(agent_id, session_id, user_input, response)
+        print(f"🟢 Sending prompt to LLM: {formatted_prompt[:100]}...")
+        try:
+            response = await asyncio.to_thread(self.llm.generate, formatted_prompt)
+            print(f"✅ Response received: {response[:100]}...")
+        except Exception as e:
+            print(f"⚠️ Error generating response: {e}")
+            response = "I'm sorry, I encountered an error processing your request."
+        print(f"💾 Storing interaction: User: {user_input[:100]} | Response: {response[:100]}")
+        try:
+            self.memory.store_interaction(agent_id, session_id, user_input, response)
+        except Exception as e:
+            print(f"⚠️ Error storing interaction: {e}")
         return response
 
     def register_plugin(self, plugin_name: str):
@@ -66,23 +83,29 @@ class Agent:
 
     def run_async(self, coro):
         """Runs an async function safely inside a sync function."""
-        loop = asyncio.get_event_loop()
-        return loop.run_until_complete(coro)
+        try:
+            return asyncio.run(coro)
+        except RuntimeError:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            return loop.run_until_complete(coro)
 
-    def start(self):
-        """Starts the agent and listens for user commands."""
-        print("LoyAIlty Agent is running. Type a command or message.")
-        asyncio.create_task(start_api_server())
+    async def start(self):
+        """Starts the agent in an event-driven manner."""
+        print("LoyAIlty Agent is running. Use the API or UI to send messages.")
+        await start_api_server()
+        await self.run_event_loop()
 
+    async def run_event_loop(self):
         while True:
-            user_input = input("User: ")
+            user_input = await asyncio.to_thread(input, "User: ")
             if user_input.lower() in ["exit", "quit"]:
                 print("Shutting down agent...")
                 break
-            response = self.run_async(self.process_user_input(user_input))
+            response=await self.process_user_input(user_input, agent_id=1, session_id=1)
             print(f"Agent: {response}")
 
 
 if __name__ == "__main__":
     agent = Agent()
-    agent.start()
+    asyncio.run(agent.start())

@@ -58,8 +58,7 @@ def init_db():
 
 def get_session():
     """Creates and returns a new SQLModel session."""
-    with Session(engine) as session:
-        return session
+    return Session(engine)
 
 
 def get_agent(name: str) -> Optional[Agent]:
@@ -97,14 +96,14 @@ def create_agent(name: str, profile_pic: Optional[str] = None):
 
 
 def save_interaction(agent_id: int, session_id: int, sender: str, message: str):
-    with Session(engine) as session:
+    with get_session() as session:
         new_interaction = Interaction(agent_id=agent_id, session_id=session_id, sender=sender, message=message)
         session.add(new_interaction)
         session.commit()
 
 
 def get_recent_interactions(agent_id: int, limit: int = 50):
-    with Session(engine) as session:
+    with get_session() as session:
         statement = select(
             Interaction
         ).where(Interaction.agent_id == agent_id).order_by(
@@ -114,7 +113,7 @@ def get_recent_interactions(agent_id: int, limit: int = 50):
 
 
 def clear_agent_interactions(agent_id: int):
-    with Session(engine) as session:
+    with get_session() as session:
         statement = select(Interaction).where(Interaction.agent_id == agent_id)
         results = session.exec(statement).all()
         for interaction in results:
@@ -124,7 +123,7 @@ def clear_agent_interactions(agent_id: int):
 
 def get_or_create_session(agent_id: int):
     """Fetches the latest session or creates a new one for an agent."""
-    with Session(engine) as session:
+    with get_session() as session:
         statement = select(SessionData).where(
             SessionData.agent_id == agent_id
         ).order_by(SessionData.timestamp.desc())

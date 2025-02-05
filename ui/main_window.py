@@ -21,7 +21,8 @@ class MainWindow(QMainWindow):
         self.container = QWidget()
         self.setCentralWidget(self.container)
         init_db()
-        self.db_session = get_session()
+        with get_session() as session:
+            self.session = session
 
         self.sidebar = Sidebar(self)
 
@@ -116,6 +117,6 @@ class MainWindow(QMainWindow):
 
     def get_selected_agent(self):
         """Retrieves the currently selected agent from the database."""
-        with self.db_session as session:
+        with get_session() as session:
             agent = session.query(Agent).first()
             return agent
