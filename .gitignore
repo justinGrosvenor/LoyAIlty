@@ -44,3 +44,5 @@ data/loyailty.db
 # Ignore API keys and config files
 config.yaml
 secrets.json
+
+loyalty.db*
