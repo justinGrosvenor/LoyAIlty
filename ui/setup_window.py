@@ -121,6 +121,5 @@ class SetupWindow(QWidget):
                 create_agent(ai_name, profile_pic)
                 print(f"✅ Created new AI agent: {ai_name}")
             else:
-                print(f"ℹ️ AI agent '{ai_name}' already exists.")
-
+                print(f"Loaded Agent: {existing_agent.name}")
             self.main_window.load_chat_screen()

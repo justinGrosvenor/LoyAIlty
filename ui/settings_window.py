@@ -11,14 +11,14 @@ class SettingsWindow(QWidget):
 
         layout = QVBoxLayout()
 
-        title=QLabel("Settings")
+        title = QLabel("Settings")
         layout.addWidget(title)
 
         reset_button = QPushButton("Reset & Start Over")
         reset_button.clicked.connect(self.reset_settings)
         layout.addWidget(reset_button)
 
-        clear_memory_button = QPushButton("Clear Memory")  # ✅ Added button to clear memory
+        clear_memory_button = QPushButton("Clear Memory")
         clear_memory_button.clicked.connect(self.clear_memory)
         layout.addWidget(clear_memory_button)
 

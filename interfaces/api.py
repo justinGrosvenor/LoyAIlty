@@ -1,7 +1,5 @@
 from fastapi import FastAPI, Depends
 import uvicorn
-from sentence_transformers import SentenceTransformer
-import os
 import asyncio
 
 
@@ -11,14 +9,6 @@ def get_agent():
 
 
 app = FastAPI()
-
-# Ensure embedding model is downloaded before starting
-MODEL_PATH = "./models/all-MiniLM-L6-v2"
-if not os.path.exists(MODEL_PATH):
-    print("Downloading embedding model...")
-    model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-    model.save(MODEL_PATH)
-    print("Model downloaded and saved.")
 
 
 @app.post("/chat")
