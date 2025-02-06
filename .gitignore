@@ -45,4 +45,4 @@ data/loyailty.db
 config.yaml
 secrets.json
 
-loyalty.db*
+loyailty.db*
