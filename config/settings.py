@@ -7,7 +7,7 @@ class Config(BaseSettings):
     browser: bool = False
 
     model_config = SettingsConfigDict(
-        env_file=('.env.test', '.env', '.env.dev', '.env.stage', '.env.prod')
+        env_file='.env'
     )
 
 

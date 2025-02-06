@@ -7,7 +7,6 @@ from core.llm.deepseek_engine import DeepSeekEngine
 from core.memory import MemoryStore
 from interfaces.api import start_api_server
 from core.prompt_formatter import PromptFormatter
-from core.db.database import get_or_create_session
 from config.settings import settings
 
 
@@ -94,7 +93,6 @@ class Agent:
 
     async def start(self):
         """Starts the agent in an event-driven manner."""
-        print("LoyAIlty Agent is running. Use the API or UI to send messages.")
         if settings.browser:
             await start_api_server()
         await self.run_event_loop()

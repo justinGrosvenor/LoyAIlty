@@ -13,7 +13,7 @@ accelerate
 bitsandbytes
 sentence-transformers
 duckduckgo-search
-numpy~=2.0.2
+numpy
 pytest
 duckdb~=1.1.3
 sqlmodel~=0.0.22
