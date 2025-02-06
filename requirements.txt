@@ -15,6 +15,7 @@ sentence-transformers
 duckduckgo-search
 numpy
 pytest
+pytest-asyncio
 duckdb~=1.1.3
 sqlmodel~=0.0.22
 sqlalchemy~=2.0.37

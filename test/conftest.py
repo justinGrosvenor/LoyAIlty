@@ -1,17 +1,13 @@
 import pytest
-from core.agent import Agent
+import asyncio
 from core.task_manager import TaskManager
 from core.plugin_loader import PluginLoader
 from core.llm.deepseek_engine import DeepSeekEngine
 from core.db.database import create_agent, get_or_create_session, init_db
+from core.agent import Agent
+from core.prompt_formatter import PromptFormatter
 import numpy as np
 from core.memory import MemoryStore
-
-
-@pytest.fixture(scope="module")
-def agent():
-    """Provides a test instance of the agent."""
-    return Agent()
 
 
 @pytest.fixture(scope="module")
@@ -78,4 +74,29 @@ def session_id(agent_id):
 def initialize_db():
     """Initializes the database at the start of the test session."""
     init_db()
+
+
+@pytest.fixture
+def agent(monkeypatch):
+    a = Agent()
+    monkeypatch.setattr(
+        a.memory,
+        "retrieve_relevant_context",
+        lambda agent_id, query, top_k=5: ["User: context"]
+    )
+
+    monkeypatch.setattr(
+        a.llm, "generate",
+        lambda prompt,
+        max_tokens=4096,
+        temperature=0.7: "Dummy response"
+    )
+
+    monkeypatch.setattr(
+        a.memory,
+        "store_interaction",
+        lambda agent_id, session_id, user_input, response: None
+    )
+
+    return a
 

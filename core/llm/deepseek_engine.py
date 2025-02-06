@@ -2,6 +2,7 @@ import os
 import torch
 import threading
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from config.settings import settings
 
 
 class DeepSeekEngine:
@@ -10,7 +11,13 @@ class DeepSeekEngine:
     model = None
     optimized = None
 
-    def __new__(cls, model_name="./models/deepseek-R1-Distill-Qwen-7B"):
+    def __new__(
+            cls,
+            model_name=os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                f"../../models/{settings.core_llm_model_name}"
+            )
+    ):
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
