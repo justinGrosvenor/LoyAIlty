@@ -107,7 +107,7 @@ def get_recent_interactions(agent_id: int, limit: int = 50):
         statement = select(
             Interaction
         ).where(Interaction.agent_id == agent_id).order_by(
-            desc(str(Interaction.timestamp))
+            desc(Interaction.timestamp.desc())
         ).limit(limit)
         return session.exec(statement).all()
 
