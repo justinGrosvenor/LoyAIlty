@@ -25,7 +25,7 @@ def format_chat_message(sender, message):
     agent_color = "#28a745"
     border_radius = "8px"
 
-    if sender == "You":
+    if sender == "user":
         return f"""
             <div style='color: {user_color}; 
                         font-size: 16px; font-weight: bold; 
@@ -38,7 +38,7 @@ def format_chat_message(sender, message):
                 {message}
             </div>
         """
-    else:
+    elif sender == 'agent':
         return f"""
             <div style='color: {agent_color}; 
                         font-size: 16px; font-weight: bold; 
@@ -78,7 +78,8 @@ def apply_chat_send_button_styles(button):
             color: white;
             font-size: 16px;
             border-radius: 6px;
-            padding: 8px;
+            padding: 4px;
+            height: 60px;
         }
         QPushButton:hover {
             background-color: #005bb5;

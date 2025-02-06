@@ -1,9 +1,9 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QTextBrowser, QTextEdit, QPushButton, QHBoxLayout, QComboBox
 from PyQt6.QtGui import QTextCursor
-from PyQt6.QtCore import Qt, QEvent  # Import QEvent
+from PyQt6.QtCore import Qt, QEvent
 import markdown2
 import re
-from styles import apply_chat_styles, apply_chat_input_styles, apply_chat_send_button_styles
+from styles import apply_chat_styles, apply_chat_input_styles, apply_chat_send_button_styles, format_chat_message
 from ui.chat_worker import ChatWorker
 
 
@@ -79,9 +79,9 @@ class ChatWindow(QWidget):
         session_id = self.main_window.get_or_create_session(agent_id)
 
         # Display the user's message in the chat display
-        self.chat_display.append(f"<b>You:</b> {user_input}")
+        self.chat_display.append(
+            format_chat_message(message=user_input, sender='user'))
         self.input_field.clear()
-        self.input_field.setFixedHeight(80)
 
         # Prevent accidental re-submission if the user types "Agent:" in the input
         if "Agent:" in user_input:
@@ -97,7 +97,7 @@ class ChatWindow(QWidget):
         """Extracts only the final AI response, removing reasoning steps enclosed in <think> tags."""
         response_parts = response.split("</think>")
         if len(response_parts) > 1:
-            print(f"\n🔍 AI Reasoning:\n{response_parts[0]}\n")
+            print(f"\n🔍 AI Reasoning:{response_parts[0]}")
         response = response_parts[-1]
         return response.strip()
 
@@ -105,8 +105,9 @@ class ChatWindow(QWidget):
         """Displays the AI's response with Markdown formatting."""
         cleaned_response = self.extract_final_response(response)
         formatted_html = self.markdown_to_html(cleaned_response)
-        self.chat_display.append("")
-        self.chat_display.append(f"<b>Agent:</b><br>{formatted_html}")
+        self.chat_display.append(
+            format_chat_message(message=formatted_html, sender="agent")
+        )
         self.chat_display.moveCursor(QTextCursor.MoveOperation.End)
 
     def markdown_to_html(self, text):

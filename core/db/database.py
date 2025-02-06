@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel, Field, create_engine, Session, select
 from datetime import datetime
 from typing import Optional, List
-from sqlalchemy import Sequence, desc
+from sqlalchemy import Sequence, desc, delete
 
 
 def id_field(table_name: str):
@@ -104,20 +104,18 @@ def save_interaction(agent_id: int, session_id: int, sender: str, message: str):
 
 def get_recent_interactions(agent_id: int, limit: int = 50):
     with get_session() as session:
-        statement = select(
-            Interaction
-        ).where(Interaction.agent_id == agent_id).order_by(
-            desc(Interaction.timestamp.desc())
-        ).limit(limit)
+        statement = select(Interaction).where(
+            Interaction.agent_id == agent_id
+        ).order_by(Interaction.timestamp.desc()).limit(limit)
         return session.exec(statement).all()
 
 
 def clear_agent_interactions(agent_id: int):
     with get_session() as session:
-        statement = select(Interaction).where(Interaction.agent_id == agent_id)
-        results = session.exec(statement).all()
-        for interaction in results:
-            session.delete(interaction)
+        # Single statement: DELETE from Interaction where agent_id=...
+        session.exec(
+            delete(Interaction).where(Interaction.agent_id == agent_id)
+        )
         session.commit()
 
 

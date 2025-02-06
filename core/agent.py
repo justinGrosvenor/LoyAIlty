@@ -8,6 +8,7 @@ from core.memory import MemoryStore
 from interfaces.api import start_api_server
 from core.prompt_formatter import PromptFormatter
 from core.db.database import get_or_create_session
+from config.settings import settings
 
 
 class Agent:
@@ -43,6 +44,7 @@ class Agent:
         """
         try:
             context = self.memory.retrieve_relevant_context(agent_id=agent_id, query=user_input, top_k=5)
+            print(context)
         except Exception as e:
             print(f"⚠️ Error retrieving context: {e}")
             context = []
@@ -51,7 +53,7 @@ class Agent:
             user_input, context, role=role, mode=mode, response_format=response_format
         )
 
-        session_id = get_or_create_session(agent_id)
+        # session_id = get_or_create_session(agent_id)
         print(f"🟢 Sending prompt to LLM: {formatted_prompt[:100]}...")
         try:
             response = await asyncio.to_thread(self.llm.generate, formatted_prompt)
@@ -93,7 +95,8 @@ class Agent:
     async def start(self):
         """Starts the agent in an event-driven manner."""
         print("LoyAIlty Agent is running. Use the API or UI to send messages.")
-        await start_api_server()
+        if settings.browser:
+            await start_api_server()
         await self.run_event_loop()
 
     async def run_event_loop(self):
@@ -102,7 +105,7 @@ class Agent:
             if user_input.lower() in ["exit", "quit"]:
                 print("Shutting down agent...")
                 break
-            response=await self.process_user_input(user_input, agent_id=1, session_id=1)
+            response = await self.process_user_input(user_input, agent_id=1, session_id=1)
             print(f"Agent: {response}")
 
 
