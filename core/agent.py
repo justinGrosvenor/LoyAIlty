@@ -11,6 +11,14 @@ from config.settings import settings
 
 
 class Agent:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance=super(Agent, cls).__new__(cls)
+            cls._instance.__init__()
+        return cls._instance
+
     def __init__(self):
         self.task_manager = TaskManager()
         self.plugin_loader = PluginLoader()
@@ -20,6 +28,7 @@ class Agent:
         print("✅ MemoryStore initialized.")
         self.model_lock = threading.Lock()
         self.event_queue = Queue()
+        self.loop = None
 
     async def process_user_input(
             self,
@@ -52,7 +61,6 @@ class Agent:
             user_input, context, role=role, mode=mode, response_format=response_format
         )
 
-        # session_id = get_or_create_session(agent_id)
         print(f"🟢 Sending prompt to LLM: {formatted_prompt[:100]}...")
         try:
             response = await asyncio.to_thread(self.llm.generate, formatted_prompt)
@@ -92,7 +100,7 @@ class Agent:
             return loop.run_until_complete(coro)
 
     async def start(self):
-        """Starts the agent in an event-driven manner."""
+        self.loop = asyncio.get_running_loop()
         if settings.browser:
             await start_api_server()
         await self.run_event_loop()
@@ -110,3 +118,4 @@ class Agent:
 if __name__ == "__main__":
     agent = Agent()
     asyncio.run(agent.start())
+

@@ -12,17 +12,16 @@ class DeepSeekEngine:
     optimized = None
 
     def __new__(
-            cls,
-            model_name=os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                f"../../models/{settings.core_llm_model_name}"
-            )
+        cls,
+        model_name=os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            f"../../models/{settings.core_llm_model_name}"
+        )
     ):
         if cls._instance is None:
             with cls._lock:
-                if cls._instance is None:
-                    cls._instance = super(DeepSeekEngine, cls).__new__(cls)
-                    cls._instance._initialize(model_name)
+                cls._instance = super(DeepSeekEngine, cls).__new__(cls)
+                cls._instance._initialize(model_name)
         return cls._instance
 
     def _initialize(self, model_name):

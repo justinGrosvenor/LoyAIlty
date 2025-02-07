@@ -5,6 +5,7 @@ import markdown2
 import re
 from styles import apply_chat_styles, apply_chat_input_styles, apply_chat_send_button_styles, format_chat_message
 from ui.chat_worker import ChatWorker
+from core.agent import Agent
 
 
 class ChatWindow(QWidget):
@@ -54,6 +55,7 @@ class ChatWindow(QWidget):
 
         # Connect the Send Button signal to send_message
         self.send_button.clicked.connect(self.send_message)
+        self.agent = Agent()
 
     def eventFilter(self, source, event):
         if source == self.input_field and event.type() == QEvent.Type.KeyPress:
@@ -89,7 +91,7 @@ class ChatWindow(QWidget):
             return
 
         # Use ChatWorker to process the message
-        self.worker = ChatWorker(user_input, agent_id, session_id=session_id, role=selected_agent.name)
+        self.worker = ChatWorker(user_input, agent_id, session_id=session_id, role=selected_agent.name, agent=self.agent)
         self.worker.response_received.connect(self.display_response)
         self.worker.start()
 

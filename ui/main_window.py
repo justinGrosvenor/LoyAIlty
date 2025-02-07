@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
     def initialize_screen(self):
         """Checks if an agent exists before determining which screen to show."""
         with get_session() as session:
-            agent = get_agent("default")  # Change as needed
+            agent = get_agent("default")
             if agent is None:
                 self.load_setup_screen()
             else:

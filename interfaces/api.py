@@ -8,7 +8,7 @@ def get_agent():
     return Agent()
 
 
-app = FastAPI()
+app = FastAPI(docs_url="/docs", redoc_url=None)
 
 
 @app.post("/chat")

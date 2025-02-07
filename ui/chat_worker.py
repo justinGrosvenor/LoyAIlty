@@ -6,13 +6,13 @@ from core.agent import Agent
 class ChatWorker(QThread):
     response_received = pyqtSignal(str)
 
-    def __init__(self, user_input, agent_id, role="default", session_id=None):
+    def __init__(self, user_input, agent_id, role="default", session_id=None, agent=None):
         super().__init__()
         self.user_input = user_input
         self.agent_id = agent_id
         self.role = role
         self.session_id = session_id
-        self.agent = Agent()
+        self.agent = agent
 
     def run(self):
         loop = asyncio.new_event_loop()
