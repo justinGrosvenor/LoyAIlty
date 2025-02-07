@@ -27,23 +27,34 @@ class MemoryStore:
 
         # Convert the embedding to np.float32
         user_embedding = self._get_embedding(user_entry)
+        agent_embedding = self._get_embedding(response)
         self.index.add(user_embedding.reshape(1, -1))
+        self.index.add(agent_embedding.reshape(1, -1))
         self.embeddings.append(user_entry)
         self.embeddings.append(ai_entry)
 
         # Store to DuckDB
-        interaction = Interaction(
+        agent_interaction = Interaction(
             agent_id=agent_id,
             session_id=session_id,
             role="User",
             sender="User",
             message=user_input,
+            embedding=str(agent_embedding.tolist()),
+        )
+        user_interaction = Interaction(
+            agent_id=agent_id,
+            session_id=session_id,
+            role="Agent",
+            sender="Agent",
+            message=response,
             embedding=str(user_embedding.tolist()),
         )
         with get_session() as session:
-            session.add(interaction)
+            session.add(user_interaction)
+            session.add(agent_interaction)
             session.commit()
-        print(f"Stored interaction: {interaction} for agent: {agent_id}")
+        print(f"Stored interaction: {user_interaction}, {agent_interaction} for agent: {agent_id}")
 
     def retrieve_relevant_context(self, agent_id: int, query: str, top_k: int = 5):
         """Retrieves context solely using FAISS."""

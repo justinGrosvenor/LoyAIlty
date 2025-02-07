@@ -80,6 +80,7 @@ def apply_chat_send_button_styles(button):
             border-radius: 6px;
             padding: 4px;
             height: 60px;
+            width: 60px;
         }
         QPushButton:hover {
             background-color: #005bb5;

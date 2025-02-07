@@ -25,7 +25,7 @@ class SessionData(SQLModel, table=True):
     id: Optional[int] = id_field("sessiondata")
     agent_id: int = Field(foreign_key="agent.id")
     timestamp: datetime = Field(default_factory=datetime.utcnow)
-    created_at: datetime=Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
 class Interaction(SQLModel, table=True):
@@ -61,10 +61,16 @@ def get_session():
     return Session(engine)
 
 
-def get_agent(name: str) -> Optional[Agent]:
+def get_agent(name: str) -> Agent:
     """Retrieves an agent by name."""
     with get_session() as session:
         statement = select(Agent).where(Agent.name == name)
+        return session.exec(statement).first()
+
+
+def get_agent_by_id(agent_id: int):
+    with get_session() as session:
+        statement = select(Agent).where(Agent.id == agent_id)
         return session.exec(statement).first()
 
 

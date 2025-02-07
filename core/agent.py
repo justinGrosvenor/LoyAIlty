@@ -7,6 +7,7 @@ from core.llm.deepseek_engine import DeepSeekEngine
 from core.memory import MemoryStore
 from interfaces.api import start_api_server
 from core.prompt_formatter import PromptFormatter
+from core.db.database import get_agent_by_id
 from config.settings import settings
 
 
@@ -15,7 +16,7 @@ class Agent:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance=super(Agent, cls).__new__(cls)
+            cls._instance = super(Agent, cls).__new__(cls)
             cls._instance.__init__()
         return cls._instance
 
@@ -51,14 +52,16 @@ class Agent:
         :return: AI-generated response.
         """
         try:
+
             context = self.memory.retrieve_relevant_context(agent_id=agent_id, query=user_input, top_k=5)
             print(context)
         except Exception as e:
             print(f"⚠️ Error retrieving context: {e}")
             context = []
 
+        agent_info = get_agent_by_id(agent_id)
         formatted_prompt = PromptFormatter.generate_prompt(
-            user_input, context, role=role, mode=mode, response_format=response_format
+            user_input, context, role=role, mode=mode, response_format=response_format, agent_name=agent_info.name
         )
 
         print(f"🟢 Sending prompt to LLM: {formatted_prompt[:100]}...")
@@ -70,7 +73,7 @@ class Agent:
             response = "I'm sorry, I encountered an error processing your request."
         print(f"💾 Storing interaction: User: {user_input[:100]} | Response: {response[:100]}")
         try:
-            self.memory.store_interaction(agent_id, session_id, user_input, response)
+            self.memory.store_interaction(agent_id, session_id, user_input, response.split('</think>')[-1])
         except Exception as e:
             print(f"⚠️ Error storing interaction: {e}")
         return response
