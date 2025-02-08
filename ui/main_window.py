@@ -9,7 +9,7 @@ from ui.chat_window import ChatWindow
 from ui.settings_window import SettingsWindow
 from core.db.database import get_session, init_db, get_agent, Agent, get_or_create_session
 import threading
-from core.llm.deepseek_engine import DeepSeekEngine
+from core.llm.LLMEngine import LLMEngine
 
 
 class MainWindow(QMainWindow):
@@ -68,10 +68,10 @@ class MainWindow(QMainWindow):
         self.get_or_create_session = get_or_create_session
 
     def preload_model(self):
-        """Preloads the DeepSeek model in a background thread to improve UX."""
+        """Preloads the LLM model in a background thread to improve UX."""
         def load_model():
-            print("🚀 Preloading DeepSeek model...")
-            self.agent = DeepSeekEngine()
+            print("🚀 Preloading LLM model...")
+            self.agent = LLMEngine()
             print("✅ Model preloaded and ready!")
             QTimer.singleShot(100, self.on_model_loaded)
 

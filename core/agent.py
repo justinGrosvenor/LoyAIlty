@@ -3,7 +3,7 @@ import threading
 from queue import Queue
 from core.task_manager import TaskManager
 from core.plugin_loader import PluginLoader
-from core.llm.deepseek_engine import DeepSeekEngine
+from core.llm.LLMEngine import LLMEngine
 from core.memory import MemoryStore
 from interfaces.api import start_api_server
 from core.prompt_formatter import PromptFormatter
@@ -23,8 +23,8 @@ class Agent:
     def __init__(self):
         self.task_manager = TaskManager()
         self.plugin_loader = PluginLoader()
-        self.llm = DeepSeekEngine()
-        print("✅ DeepSeekEngine initialized.")
+        self.llm = LLMEngine()
+        print("✅ LLMEngine initialized.")
         self.memory = MemoryStore()
         print("✅ MemoryStore initialized.")
         self.model_lock = threading.Lock()

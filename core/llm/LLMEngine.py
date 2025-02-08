@@ -2,25 +2,30 @@ import os
 import torch
 import threading
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from config.settings import settings
 
 
-class DeepSeekEngine:
+def get_model_path():
+    from config.settings import settings
+    model_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        f"../../models/{settings.core_llm_model_name}"
+    )
+    if os.path.exists(model_path):
+        return model_path
+    else:
+        raise FileNotFoundError(f"Model path is not a valid directory {model_path}")
+
+
+class LLMEngine:
     _instance = None
     _lock = threading.Lock()
     model = None
     optimized = None
 
-    def __new__(
-        cls,
-        model_name=os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            f"../../models/{settings.core_llm_model_name}"
-        )
-    ):
+    def __new__(cls, model_name=get_model_path()):
         if cls._instance is None:
             with cls._lock:
-                cls._instance = super(DeepSeekEngine, cls).__new__(cls)
+                cls._instance = super(LLMEngine, cls).__new__(cls)
                 cls._instance._initialize(model_name)
         return cls._instance
 
@@ -63,7 +68,7 @@ class DeepSeekEngine:
             )
             return [self.tokenizer.decode(output, skip_special_tokens=True) for output in outputs]
         except Exception as e:
-            print(f"Batch DeepSeekEngine Error: {e}")
+            print(f"Batch LLMEngine Error: {e}")
             return ["Error generating response."] * len(prompts)
 
     def optimize_for_inference(self):
@@ -100,5 +105,5 @@ class DeepSeekEngine:
             for token in decoded_text.split():
                 yield token + " "
         except Exception as e:
-            print(f"Streaming DeepSeekEngine Error: {e}")
+            print(f"Streaming LLMEngine Error: {e}")
             yield "⚠️ Error generating response."

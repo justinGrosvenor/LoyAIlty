@@ -2,10 +2,9 @@ import pytest
 import asyncio
 from core.task_manager import TaskManager
 from core.plugin_loader import PluginLoader
-from core.llm.deepseek_engine import DeepSeekEngine
+from core.llm.LLMEngine import LLMEngine
 from core.db.database import create_agent, get_or_create_session, init_db
 from core.agent import Agent
-from core.prompt_formatter import PromptFormatter
 import numpy as np
 from core.memory import MemoryStore
 
@@ -23,17 +22,9 @@ def plugin_loader():
 
 
 @pytest.fixture(scope="module")
-def deepseek_engine():
-    """Provides a test instance of the DeepSeek LLM engine."""
-    return DeepSeekEngine()
-
-
-@pytest.fixture(scope="function")
-def mock_database():
-    """Provides a temporary mock database for testing."""
-    db = Database()
-    yield db
-    db.conn.close()
+def llm_engine():
+    """Provides a test instance of the LLM engine."""
+    return LLMEngine()
 
 
 # Fixture for a predictable MemoryStore
