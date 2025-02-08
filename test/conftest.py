@@ -77,10 +77,7 @@ def agent(monkeypatch):
     )
 
     monkeypatch.setattr(
-        a.llm, "generate",
-        lambda prompt,
-        max_tokens=4096,
-        temperature=0.7: "Dummy response"
+        a.llm, "generate", lambda prompt: "Dummy response"
     )
 
     monkeypatch.setattr(

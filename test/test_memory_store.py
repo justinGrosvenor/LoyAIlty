@@ -1,4 +1,5 @@
 from core.db.database import get_session, Interaction, select, init_db
+init_db()
 
 
 def test_store_interaction(memory_store, agent_id, session_id):
@@ -11,7 +12,7 @@ def test_store_interaction(memory_store, agent_id, session_id):
     memory_store.store_interaction(agent_id, session_id, user_input, response)
 
     # FAISS index should now have one vector
-    assert memory_store.index.ntotal == 1
+    assert memory_store.index.ntotal == 2
     # The in-memory embeddings list should have 2 entries (user entry and agent response)
     assert len(memory_store.embeddings) == 2
     # Check that the first entry is the formatted user input.

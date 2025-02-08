@@ -6,6 +6,10 @@ class Config(BaseSettings):
     embeddings_model_name: str = "all-MiniLM-L6-v2"
     browser: bool = True
 
+    TEMPERATURE: float = 0.69
+    MAX_TOKENS: int = 4096
+    TOP_K: int = 6
+
     model_config = SettingsConfigDict(
         env_file='.env'
     )

@@ -18,7 +18,7 @@ async def test_process_user_input_llm_failure(agent, monkeypatch):
     Test that if llm.generate fails, process_user_input returns a fallback error message.
     """
     # Define a failing generate method.
-    def failing_generate(prompt, max_tokens=4096, temperature=0.7):
+    def failing_generate(prompt):
         raise Exception("LLM failure")
     monkeypatch.setattr(agent.llm, "generate", failing_generate)
 

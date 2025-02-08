@@ -53,8 +53,12 @@ class Agent:
         """
         try:
 
-            context = self.memory.retrieve_relevant_context(agent_id=agent_id, query=user_input, top_k=5)
-            print(context)
+            context = self.memory.retrieve_relevant_context(
+                agent_id=agent_id,
+                query=user_input,
+                top_k=settings.TOP_K
+            )
+            print(f"💾 Context: {context}")
         except Exception as e:
             print(f"⚠️ Error retrieving context: {e}")
             context = []
@@ -64,10 +68,10 @@ class Agent:
             user_input, context, role=role, mode=mode, response_format=response_format, agent_name=agent_info.name
         )
 
-        print(f"🟢 Sending prompt to LLM: {formatted_prompt[:100]}...")
+        print(f"🟢 Sending prompt to LLM: {formatted_prompt[:10]}...")
         try:
             response = await asyncio.to_thread(self.llm.generate, formatted_prompt)
-            print(f"✅ Response received: {response[:100]}...")
+            print(f"✅ Response received: {response[:10]}...")
         except Exception as e:
             print(f"⚠️ Error generating response: {e}")
             response = "I'm sorry, I encountered an error processing your request."
@@ -90,7 +94,7 @@ class Agent:
         """Processes events from the queue in a separate thread."""
         while True:
             event = self.event_queue.get()
-            print(f"Processing event: {event}")
+            print(f"💾 Processing event: {event}")
             self.event_queue.task_done()
 
     def run_async(self, coro):

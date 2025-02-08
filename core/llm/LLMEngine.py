@@ -2,10 +2,10 @@ import os
 import torch
 import threading
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from config.settings import settings
 
 
 def get_model_path():
-    from config.settings import settings
     model_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         f"../../models/{settings.core_llm_model_name}"
@@ -31,9 +31,6 @@ class LLMEngine:
 
     def _initialize(self, model_name):
         """Load model."""
-        if not os.path.exists(model_name):
-            raise FileNotFoundError(f"Model not found at {model_name}. Please download it.")
-
         self.device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
 
         print(f"Loading model from: {model_name} on {self.device}")
@@ -45,7 +42,7 @@ class LLMEngine:
             low_cpu_mem_usage=True
         ).to(self.device)
 
-    def generate(self, prompt, max_tokens=4096, temperature=0.7):
+    def generate(self, prompt, max_tokens=settings.MAX_TOKENS, temperature=settings.TEMPERATURE):
         """Generates a response based on user input."""
         inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
         output = self.model.generate(
@@ -56,7 +53,7 @@ class LLMEngine:
         )
         return self.tokenizer.decode(output[0], skip_special_tokens=True)
 
-    def batch_generate(self, prompts, max_tokens=500, temperature=0.7):
+    def batch_generate(self, prompts, max_tokens=settings.MAX_TOKENS, temperature=settings.TEMPERATURE):
         """ Processes multiple prompts efficiently for multi-user interaction """
         try:
             inputs = self.tokenizer(prompts, return_tensors="pt", padding=True).to(self.device)
@@ -84,7 +81,7 @@ class LLMEngine:
         else:
             print("✅ Model already optimized.")
 
-    def stream_generate(self, prompt, max_tokens=200, temperature=0.7):
+    def stream_generate(self, prompt, max_tokens=200, temperature=settings.TEMPERATURE):
         """ Streams AI response token by token for real-time output. """
         try:
             inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
