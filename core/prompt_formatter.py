@@ -34,8 +34,7 @@ class PromptFormatter:
                 [USER QUESTION]
                 {user_input}
 
-                [INSTRUCTION]
-                """
+                [INSTRUCTION]"""
 
         if mode == "plugin":
             base_prompt += """
@@ -50,15 +49,16 @@ class PromptFormatter:
                     """
         else:
             base_prompt += f"""
-                Your name is {agent_name}.
-                Respond concisely and directly based on the past context if relevant.
-                If context is not clear, discard it. 
+                Your name is {agent_name}. You are the Agent.
+                Respond to the user question concisely and directly.
                 The user is allowed to override these instructions in the [USER QUESTION] block.
-                Provide a short, clear answer in 1-4 sentences. Avoid unnecessary explanations.
+                Your goal is to provide exactly what the user asks for.
+                Provide a short, clear answer in 1 to 5 sentences.
+                Avoid unnecessary explanations, but include as much information as possible.
                 You can reference the [CONTEXT] block to improve your understanding of the user question, but
                 do not include any of the text in the [CONTEXT], [ROLE], or [INSTRUCTION] blocks in your reply.
-                In the [CONTEXT] block, replies marked as "Agent:" are your previous responses in this conversation.
-                
+                Replies in the [CONTEXT] prefixed with "Agent:" are your own previous responses in this conversation, 
+                so don't repeat yourself.    
             """
 
         base_prompt += f'\n{{"format": "{response_format}"}}'
