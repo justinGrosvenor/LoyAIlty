@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import (
-    QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QProgressBar,
+    QMainWindow, QWidget, QHBoxLayout,
+    QVBoxLayout, QLabel, QProgressBar,
     QSizePolicy
 )
 from PyQt6.QtCore import Qt, QTimer
@@ -7,9 +8,11 @@ from ui.sidebar import Sidebar
 from ui.setup_window import SetupWindow
 from ui.chat_window import ChatWindow
 from ui.settings_window import SettingsWindow
-from core.db.database import get_session, init_db, get_agent, get_or_create_session
-import threading
+from core.db.database import (
+    init_db, get_session, get_or_create_session, get_agent
+)
 from core.llm.LLMEngine import LLMEngine
+import threading
 
 
 class MainWindow(QMainWindow):
