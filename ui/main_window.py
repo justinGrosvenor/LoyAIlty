@@ -7,12 +7,14 @@ from ui.sidebar import Sidebar
 from ui.setup_window import SetupWindow
 from ui.chat_window import ChatWindow
 from ui.settings_window import SettingsWindow
-from core.db.database import get_session, init_db, get_agent, Agent, get_or_create_session
+from core.db.database import get_session, init_db, get_agent, get_or_create_session
 import threading
 from core.llm.LLMEngine import LLMEngine
 
 
 class MainWindow(QMainWindow):
+    agent_name: str = None
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle("LoyAIlty - Your Personal AI Companion")
@@ -87,7 +89,7 @@ class MainWindow(QMainWindow):
     def initialize_screen(self):
         """Checks if an agent exists before determining which screen to show."""
         with get_session() as session:
-            agent = get_agent("default")
+            agent = get_agent(self.agent_name)
             if agent is None:
                 self.load_setup_screen()
             else:
@@ -115,8 +117,10 @@ class MainWindow(QMainWindow):
             QWidget().setLayout(self.chat_screen.layout())
         self.chat_screen.setLayout(QVBoxLayout())
 
+    def set_agent_name(self, agent_name):
+        self.agent_name = agent_name
+
     def get_selected_agent(self):
         """Retrieves the currently selected agent from the database."""
-        with get_session() as session:
-            agent = session.query(Agent).first()
-            return agent
+        agent = get_agent(name=self.agent_name)
+        return agent

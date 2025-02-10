@@ -53,7 +53,7 @@ class Agent:
         """
         try:
 
-            context = self.memory.retrieve_relevant_context(
+            context = self.memory.retrieve_relevant_context_combined(
                 agent_id=agent_id,
                 query=user_input,
                 top_k=settings.TOP_K

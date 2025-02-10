@@ -34,7 +34,6 @@ class LLMEngine:
         self.device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
 
         print(f"Loading model from: {model_name} on {self.device}")
-
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
@@ -67,19 +66,6 @@ class LLMEngine:
         except Exception as e:
             print(f"Batch LLMEngine Error: {e}")
             return ["Error generating response."] * len(prompts)
-
-    def optimize_for_inference(self):
-        """Applies quantization and other optimizations for efficient inference."""
-        if not hasattr(self, "optimized") or not self.optimized:
-            try:
-                import bitsandbytes as bnb
-                self.model = bnb.nn.Linear8bitLt.convert(self.model)  # Convert to 8-bit
-                self.optimized = True
-                print("✅ Model optimized for inference.")
-            except ImportError:
-                print("⚠️ Bitsandbytes not installed. Skipping optimization.")
-        else:
-            print("✅ Model already optimized.")
 
     def stream_generate(self, prompt, max_tokens=200, temperature=settings.TEMPERATURE):
         """ Streams AI response token by token for real-time output. """
