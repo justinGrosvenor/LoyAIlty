@@ -2,17 +2,14 @@ PyQt6~=6.8.0
 torch~=2.6.0
 transformers~=4.48.2
 faiss-cpu
-chromadb
 pydantic
 pydantic_settings
 keyring
 fastapi~=0.115.8
 uvicorn~=0.34.0
-torchmetrics
 accelerate
 bitsandbytes
 sentence-transformers
-duckduckgo-search
 numpy
 pytest
 pytest-asyncio
