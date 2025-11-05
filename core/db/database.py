@@ -2,6 +2,9 @@ from sqlmodel import SQLModel, Field, create_engine, Session, select
 from datetime import datetime
 from typing import Optional, List
 from sqlalchemy import Sequence, desc, delete
+from config.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 def id_field(table_name: str):
@@ -89,7 +92,7 @@ def create_agent(name: str, profile_pic: Optional[str] = None):
         existing_agent = session.exec(statement).first()
 
         if existing_agent:
-            print(f"ℹ️ Agent '{name}' already exists.")
+            logger.info(f"Agent '{name}' already exists")
             return existing_agent
 
         # Create new agent
@@ -97,7 +100,7 @@ def create_agent(name: str, profile_pic: Optional[str] = None):
         session.add(agent)
         session.commit()
         session.refresh(agent)
-        print(f"✅ Created new AI agent: {name}")
+        logger.info(f"Created new AI agent: {name}")
         return agent
 
 
